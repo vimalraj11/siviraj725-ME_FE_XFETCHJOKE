@@ -1,15 +1,15 @@
 import { useState } from 'react'
 
-const JOKE_API_URL = 'https://v2.jokeapi.dev/joke/Any?type=single'
+const JOKE_API_URL = 'https://official-joke-api.appspot.com/random_joke'
 const ERROR_MESSAGE = 'Could not fetch a joke. Try again.'
 
 function App() {
-  const [joke, setJoke] = useState('')
+  const [joke, setJoke] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   const fetchJoke = async () => {
-    setJoke('')
+    setJoke(null)
     setError('')
     setLoading(true)
 
@@ -19,10 +19,10 @@ function App() {
         throw new Error(`Request failed with status ${response.status}`)
       }
       const data = await response.json()
-      if (data.error || !data.joke) {
+      if (!data.setup || !data.punchline) {
         throw new Error('Invalid joke response')
       }
-      setJoke(data.joke)
+      setJoke(data)
     } catch {
       setError(ERROR_MESSAGE)
     } finally {
@@ -41,9 +41,17 @@ function App() {
 
       <section className="result">
         {error ? (
-          <p className="error" role="alert">{error}</p>
+          <div className="error" role="alert">
+            <p>{error}</p>
+            <button type="button" className="retry" onClick={fetchJoke}>
+              Try again
+            </button>
+          </div>
         ) : joke ? (
-          <p className="joke">{joke}</p>
+          <div className="joke">
+            <p className="setup">{joke.setup}</p>
+            <p className="punchline">{joke.punchline}</p>
+          </div>
         ) : (
           !loading && <p className="empty">No joke yet.</p>
         )}
