@@ -1,63 +1,49 @@
 import { useState } from 'react'
+import JokeCard from './components/JokeCard.jsx'
+import { fetchJoke } from './utils/api.js'
 
-const JOKE_API_URL = 'https://official-joke-api.appspot.com/random_joke'
-const ERROR_MESSAGE = 'Could not fetch a joke. Try again.'
-
-function App() {
+export default function App() {
   const [joke, setJoke] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const fetchJoke = async () => {
+  // Clear the old result first so only the latest joke or error is shown.
+  const getJoke = () => {
     setJoke(null)
     setError('')
     setLoading(true)
-
-    try {
-      const response = await fetch(JOKE_API_URL)
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`)
-      }
-      const data = await response.json()
-      if (!data.setup || !data.punchline) {
-        throw new Error('Invalid joke response')
-      }
-      setJoke(data)
-    } catch {
-      setError(ERROR_MESSAGE)
-    } finally {
-      setLoading(false)
-    }
+    fetchJoke()
+      .then((data) => {
+        if (!data?.setup || !data?.punchline) throw new Error('Invalid joke')
+        setJoke(data)
+      })
+      .catch(() => setError('Could not fetch a joke. Try again.'))
+      .finally(() => setLoading(false))
   }
 
   return (
     <main className="app">
-      <h1>Random Joke</h1>
-      <p className="subtitle">Click the button to fetch a fresh one.</p>
+      <h1 className="title">Random Joke</h1>
+      <p className="muted">Click the button to fetch a fresh one.</p>
 
-      <button type="button" onClick={fetchJoke} disabled={loading}>
+      <button type="button" className="btn btn-primary" onClick={getJoke} disabled={loading}>
         {loading ? 'Fetching...' : 'Fetch joke'}
       </button>
 
       <section className="result">
-        {error ? (
-          <div className="error" role="alert">
-            <p>{error}</p>
-            <button type="button" className="retry" onClick={fetchJoke}>
+        {error && (
+          <div className="alert" role="alert">
+            <span>{error}</span>{' '}
+            <button type="button" className="btn btn-outline" onClick={getJoke}>
               Try again
             </button>
           </div>
-        ) : joke ? (
-          <div className="joke">
-            <p className="setup">{joke.setup}</p>
-            <p className="punchline">{joke.punchline}</p>
-          </div>
-        ) : (
-          !loading && <p className="empty">No joke yet.</p>
         )}
+
+        {joke && <JokeCard joke={joke} />}
+
+        {!loading && !error && !joke && <p className="empty">No joke yet.</p>}
       </section>
     </main>
   )
 }
-
-export default App
