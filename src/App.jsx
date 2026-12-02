@@ -36,7 +36,7 @@ function App() {
       <p className="subtitle">Click the button to fetch a fresh one.</p>
 
       <button type="button" onClick={fetchJoke} disabled={loading}>
-        {loading ? 'Fetching...' : 'Fetch Joke'}
+        {loading ? 'Fetching...' : 'Fetch joke'}
       </button>
 
       <section className="result">
